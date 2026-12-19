@@ -1,0 +1,130 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 根 link：TF 链 map -> exam_odom -> exam_base_footprint -> exam_base_link -->
+  <link name="exam_base_footprint"/>
+
+  <link name="exam_base_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.30 0.20 0.08"/>
+      </geometry>
+      <material name="exam_base_grey">
+        <color rgba="0.6 0.6 0.6 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.30 0.20 0.08"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="2.0"/>
+      <inertia ixx="0.0060" ixy="0" ixz="0" iyy="0.0150" iyz="0" izz="0.0190"/>
+    </inertial>
+  </link>
+
+  <joint name="exam_base_link_joint" type="fixed">
+    <parent link="exam_base_footprint"/>
+    <child link="exam_base_link"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+  </joint>
+
+  <!-- 轮子 -->
+  <xacro:macro name="exam_wheel" params="prefix y_reflect">
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="0.06" length="0.03"/>
+        </geometry>
+        <material name="exam_wheel_dark">
+          <color rgba="0.15 0.15 0.15 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5707963 0 0"/>
+        <geometry>
+          <cylinder radius="0.06" length="0.03"/>
+        </geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.2"/>
+        <inertia ixx="0.00019" ixy="0" ixz="0" iyy="0.00019" iyz="0" izz="0.00036"/>
+      </inertial>
+    </link>
+
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="exam_base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="0 ${y_reflect} -0.04" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.05" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:exam_wheel prefix="left" y_reflect="0.115"/>
+  <xacro:exam_wheel prefix="right" y_reflect="-0.115"/>
+
+  <!-- 万向支撑轮 -->
+  <link name="exam_caster_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.015"/>
+      </geometry>
+      <material name="exam_caster">
+        <color rgba="0.2 0.2 0.8 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <sphere radius="0.015"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.05"/>
+      <inertia ixx="4.5e-6" ixy="0" ixz="0" iyy="4.5e-6" iyz="0" izz="4.5e-6"/>
+    </inertial>
+  </link>
+
+  <joint name="exam_caster_joint" type="fixed">
+    <parent link="exam_base_link"/>
+    <child link="exam_caster_link"/>
+    <origin xyz="-0.12 0 -0.085" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="exam_caster_link">
+    <mu1>0.0</mu1>
+    <mu2>0.0</mu2>
+  </gazebo>
+
+  <!-- 差速驱动：轮式编码器里程计（odometry_source=0，不使用真值），发布 exam_odom -> exam_base_footprint -->
+  <gazebo>
+    <plugin name="exam_diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+        <remapping>odom:=/exam/odom</remapping>
+      </ros>
+      <update_rate>30</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.23</wheel_separation>
+      <wheel_diameter>0.12</wheel_diameter>
+      <max_wheel_torque>5.0</max_wheel_torque>
+      <max_wheel_acceleration>1.0</max_wheel_acceleration>
+      <odometry_frame>exam_odom</odometry_frame>
+      <robot_base_frame>exam_base_footprint</robot_base_frame>
+      <odometry_source>0</odometry_source>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+    </plugin>
+  </gazebo>
+
+</robot>

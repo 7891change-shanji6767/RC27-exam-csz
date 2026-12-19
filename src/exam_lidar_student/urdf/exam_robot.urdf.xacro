@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<robot name="exam_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- 底盘 URDF：须提供根 link exam_base_footprint 与 exam_base_footprint -> exam_base_link -->
+  <!-- 若底盘文件名不同，仅需改下面这一行 -->
+  <xacro:include filename="$(find exam_lidar_student)/urdf/base.urdf.xacro"/>
+
+  <!-- 雷达模块：exam_lidar_link + fixed joint exam_lidar_mount + gazebo_ros_ray_sensor -->
+  <xacro:include filename="$(find exam_lidar_student)/urdf/lidar_module.urdf.xml"/>
+
+</robot>
